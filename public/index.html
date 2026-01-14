@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ============================================ -->
+  <!-- HEADER SECTION -->
+  <!-- ============================================ -->
+  <div class="container">
+    <h1>👥 User Management System</h1>
+    <p class="subtitle">Learn Node.js REST API with SQLite</p>
+
+    <!-- ============================================ -->
+    <!-- ADD/EDIT USER FORM -->
+    <!-- ============================================ -->
+    <div class="card">
+      <h2 id="form-title">➕ Add New User</h2>
+      
+      <!-- Form for creating/updating users -->
+      <form id="user-form">
+        <!-- Hidden field to store user ID when editing -->
+        <input type="hidden" id="user-id">
+        
+        <div class="form-group">
+          <label for="name">Name:</label>
+          <input 
+            type="text" 
+            id="name" 
+            placeholder="Enter name" 
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email:</label>
+          <input 
+            type="email" 
+            id="email" 
+            placeholder="Enter email" 
+            required
+          >
+        </div>
+
+        <div class="button-group">
+          <!-- Submit button (text changes based on add/edit mode) -->
+          <button type="submit" class="btn btn-primary" id="submit-btn">
+            Add User
+          </button>
+          
+          <!-- Cancel button (only shows when editing) -->
+          <button 
+            type="button" 
+            class="btn btn-secondary" 
+            id="cancel-btn" 
+            style="display: none;"
+            onclick="cancelEdit()"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- USERS LIST -->
+    <!-- ============================================ -->
+    <div class="card">
+      <h2>📋 Users List</h2>
+      
+      <!-- Refresh button to reload users -->
+      <button class="btn btn-secondary" onclick="loadUsers()">
+        🔄 Refresh
+      </button>
+
+      <!-- Message area for success/error messages -->
+      <div id="message"></div>
+
+      <!-- Table to display all users -->
+      <table id="users-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Created At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-body">
+          <!-- Users will be loaded here dynamically -->
+          <tr>
+            <td colspan="5" class="loading">Loading users...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- API DOCUMENTATION -->
+    <!-- ============================================ -->
+    <div class="card">
+      <h2>📚 API Endpoints</h2>
+      <div class="api-docs">
+        <div class="api-item">
+          <span class="method get">GET</span>
+          <code>/api/users</code>
+          <span>Get all users</span>
+        </div>
+        <div class="api-item">
+          <span class="method get">GET</span>
+          <code>/api/users/:id</code>
+          <span>Get user by ID</span>
+        </div>
+        <div class="api-item">
+          <span class="method post">POST</span>
+          <code>/api/users</code>
+          <span>Create new user</span>
+        </div>
+        <div class="api-item">
+          <span class="method put">PUT</span>
+          <code>/api/users/:id</code>
+          <span>Update user</span>
+        </div>
+        <div class="api-item">
+          <span class="method delete">DELETE</span>
+          <code>/api/users/:id</code>
+          <span>Delete user</span>
+        </div>
+      </div>
+      <p class="note">
+        <strong>Note:</strong> All requests require Authorization header: <code>12345</code>
+      </p>
+    </div>
+  </div>
+
+  <!-- Link to JavaScript file -->
+  <script src="app.js"></script>
+</body>
+</html>

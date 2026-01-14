@@ -1,0 +1,17 @@
+{
+  "name": "user-hub-api",
+  "version": "1.0.0",
+  "description": "User Hub API - A beginner-friendly Node.js REST API with SQLite database for learning full-stack development",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": ["nodejs", "sqlite", "rest-api", "express", "user-management", "crud", "learning"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1",
+    "sqlite3": "^5.1.7"
+  }
+}
