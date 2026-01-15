@@ -4,12 +4,44 @@
 // This is the entry point of our application
 // It sets up the Express server and connects all parts together
 
+// Load environment variables first
+require("dotenv").config();
+
 // Import Express framework - helps us create web server easily
 const express = require("express");
 const path = require("path"); // Built-in Node.js module for file paths
+const cors = require("cors"); // Enable Cross-Origin Resource Sharing
+const helmet = require("helmet"); // Security headers
+const rateLimit = require("express-rate-limit"); // Rate limiting
 
 // Create an Express application instance
 const app = express();
+
+// ============================================
+// SECURITY MIDDLEWARE
+// ============================================
+
+// Helmet - Sets various HTTP headers for security
+app.use(helmet());
+
+// CORS - Allow cross-origin requests
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || "*",
+  credentials: true
+}));
+
+// Rate limiting - Prevent abuse
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  message: {
+    success: false,
+    error: "Too many requests, please try again later."
+  }
+});
+
+// Apply rate limiting to all API routes
+app.use("/api/", limiter);
 
 // ============================================
 // MIDDLEWARE SETUP
@@ -33,12 +65,14 @@ app.use(express.static(path.join(__dirname, "public")));
 // ROUTES SETUP
 // ============================================
 // Routes define what happens when someone visits a URL
-// We import our user routes and mount them at /api/users
 
+const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
 
-// All user-related API endpoints will start with /api/users
-// Example: GET /api/users, POST /api/users, etc.
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// User management routes (protected)
 app.use("/api/users", userRoutes);
 
 // ============================================
@@ -49,16 +83,58 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
+// API health check
+app.get("/api/health", (req, res) => {
+  res.json({
+    success: true,
+    message: "API is running",
+    timestamp: new Date().toISOString()
+  });
+});
+
+// ============================================
+// ERROR HANDLING MIDDLEWARE
+// ============================================
+// 404 handler - Route not found
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: "Route not found",
+    path: req.originalUrl
+  });
+});
+
+// Global error handler
+app.use((err, req, res, next) => {
+  console.error("Error:", err);
+  res.status(err.status || 500).json({
+    success: false,
+    error: err.message || "Internal server error"
+  });
+});
+
 // ============================================
 // START SERVER
 // ============================================
-// Define port number (3000 is common for development)
-const PORT = 3000;
+// Define port number from environment or default to 3000
+const PORT = process.env.PORT || 3000;
 
 // Start listening for requests
 app.listen(PORT, () => {
   console.log("=================================");
   console.log(`✓ Server running on http://localhost:${PORT}`);
+  console.log(`✓ Environment: ${process.env.NODE_ENV || "development"}`);
   console.log(`✓ Open browser and visit: http://localhost:${PORT}`);
+  console.log("=================================");
+  console.log("API Endpoints:");
+  console.log(`  POST   /api/auth/register - Register new user`);
+  console.log(`  POST   /api/auth/login - Login user`);
+  console.log(`  GET    /api/auth/profile - Get user profile`);
+  console.log(`  PUT    /api/auth/password - Update password`);
+  console.log(`  GET    /api/users - Get all users`);
+  console.log(`  GET    /api/users/:id - Get user by ID`);
+  console.log(`  POST   /api/users - Create user (Admin)`);
+  console.log(`  PUT    /api/users/:id - Update user (Admin)`);
+  console.log(`  DELETE /api/users/:id - Delete user (Admin)`);
   console.log("=================================");
 });

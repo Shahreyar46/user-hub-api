@@ -1,396 +1,208 @@
-# 👥 User Management System - Node.js Learning Project
+# User Hub API - Professional Edition
 
-A complete beginner-friendly project to learn Node.js, Express, SQLite, REST API, and frontend development.
+A professional Node.js REST API with JWT authentication, role-based access control, and comprehensive security features.
 
-## 📚 What You'll Learn
+## Features
 
-- **Node.js & Express**: Building a web server
-- **REST API**: Creating API endpoints (GET, POST, PUT, DELETE)
-- **SQLite Database**: Storing and managing data
-- **Middleware**: Authentication and logging
-- **Controllers**: Organizing business logic
-- **Routes**: Mapping URLs to functions
-- **Frontend**: HTML, CSS, JavaScript
-- **CRUD Operations**: Create, Read, Update, Delete
+✅ **JWT Authentication** - Secure token-based authentication  
+✅ **Password Hashing** - Bcrypt password encryption  
+✅ **Role-Based Access Control** - User and Admin roles  
+✅ **Rate Limiting** - Prevent API abuse  
+✅ **Security Headers** - Helmet.js protection  
+✅ **CORS Support** - Cross-origin resource sharing  
+✅ **Input Validation** - Email and password validation  
+✅ **Error Handling** - Centralized error middleware  
+✅ **SQLite Database** - Lightweight and portable  
+✅ **Environment Variables** - Secure configuration  
 
----
-
-## 📁 Project Structure
-
-```
-project/
-│
-├── controllers/
-│   └── userController.js    # Business logic for user operations
-│
-├── middleware/
-│   └── auth.js              # Authentication middleware
-│
-├── routes/
-│   └── userRoutes.js        # API route definitions
-│
-├── public/                  # Frontend files
-│   ├── index.html          # Main HTML page
-│   ├── style.css           # Styling
-│   └── app.js              # Frontend JavaScript
-│
-├── database.js             # SQLite database setup
-├── index.js                # Main server file (entry point)
-├── package.json            # Project dependencies
-└── users.db                # SQLite database file (created automatically)
-```
-
----
-
-## 🚀 How to Run
+## Quick Start
 
 ### 1. Install Dependencies
 ```bash
 npm install
 ```
 
-### 2. Start the Server
+### 2. Configure Environment
+Create a `.env` file in the root directory:
+```env
+PORT=3000
+NODE_ENV=development
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+JWT_EXPIRE=7d
+DB_PATH=./users.db
+BCRYPT_ROUNDS=10
+```
+
+**Important:** Change `JWT_SECRET` to a strong random string in production!
+
+### 3. Start Server
 ```bash
 npm start
 ```
 
-### 3. Open in Browser
-```
-http://localhost:3000
-```
+Server will run at `http://localhost:3000`
 
----
+## API Endpoints
 
-## 🔑 Key Concepts Explained
+### Authentication
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login user
+- `GET /api/auth/profile` - Get user profile (protected)
+- `PUT /api/auth/password` - Update password (protected)
 
-### 1. **What is REST API?**
-REST (Representational State Transfer) is a way to build APIs using HTTP methods:
+### User Management
+- `GET /api/users` - Get all users (protected)
+- `GET /api/users/:id` - Get user by ID (protected)
+- `POST /api/users` - Create user (admin only)
+- `PUT /api/users/:id` - Update user (admin only)
+- `DELETE /api/users/:id` - Delete user (admin only)
 
-- **GET** → Read/Retrieve data
-- **POST** → Create new data
-- **PUT** → Update existing data
-- **DELETE** → Remove data
+## Testing the API
 
-**Example:**
-- `GET /api/users` → Get all users
-- `POST /api/users` → Create a new user
-- `PUT /api/users/5` → Update user with ID 5
-- `DELETE /api/users/5` → Delete user with ID 5
-
----
-
-### 2. **What is Middleware?**
-Middleware is code that runs **before** your route handlers.
-
-**Think of it like a security checkpoint:**
-```
-Request → Middleware (checks) → Route Handler (if allowed)
-```
-
-**Example in this project:**
-- `auth` middleware checks if request has valid authorization token
-- `logger` middleware logs every request
-
-**Code flow:**
-```javascript
-router.get("/users", auth, getAllUsers);
-                     ↑         ↑
-                middleware   controller
-```
-
----
-
-### 3. **What are Controllers?**
-Controllers contain the **business logic** for handling requests.
-
-They:
-- Interact with the database
-- Process data
-- Send responses
-
-**Example:**
-```javascript
-const getAllUsers = (req, res) => {
-  db.all("SELECT * FROM users", (err, rows) => {
-    res.json(rows); // Send users as JSON
-  });
-};
-```
-
----
-
-### 4. **What are Routes?**
-Routes map **URLs** to **controller functions**.
-
-**Example:**
-```javascript
-router.get("/", getAllUsers);
-// When someone visits GET /api/users
-// → getAllUsers() function runs
-```
-
----
-
-### 5. **Request & Response Objects**
-
-**Request (req):**
-- `req.body` → Data sent in request body (POST/PUT)
-- `req.params` → URL parameters (e.g., `/users/:id`)
-- `req.headers` → HTTP headers (e.g., Authorization)
-
-**Response (res):**
-- `res.json()` → Send JSON response
-- `res.status()` → Set HTTP status code
-- `res.send()` → Send text response
-
----
-
-## 🔧 API Endpoints
-
-All endpoints require `Authorization: 12345` header.
-
-### Get All Users
+### 1. Register a New User
 ```bash
-GET /api/users
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"John Doe","email":"john@example.com","password":"password123"}'
 ```
 
-**Response:**
-```json
-{
-  "success": true,
-  "count": 2,
-  "data": [
-    {
-      "id": 1,
-      "name": "John Doe",
-      "email": "john@example.com",
-      "created_at": "2024-01-15 10:30:00"
-    }
-  ]
-}
-```
-
----
-
-### Get Single User
+### 2. Login
 ```bash
-GET /api/users/:id
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"john@example.com","password":"password123"}'
 ```
 
-**Example:** `GET /api/users/1`
+Save the token from the response!
 
----
-
-### Create User
+### 3. Get All Users (with token)
 ```bash
-POST /api/users
-Content-Type: application/json
-
-{
-  "name": "John Doe",
-  "email": "john@example.com"
-}
+curl -X GET http://localhost:3000/api/users \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE"
 ```
 
-**Response:**
-```json
-{
-  "success": true,
-  "message": "User created successfully",
-  "data": {
-    "id": 1,
-    "name": "John Doe",
-    "email": "john@example.com"
-  }
-}
-```
-
----
-
-### Update User
+### 4. Get Your Profile
 ```bash
-PUT /api/users/:id
-Content-Type: application/json
-
-{
-  "name": "Jane Doe",
-  "email": "jane@example.com"
-}
+curl -X GET http://localhost:3000/api/auth/profile \
+  -H "Authorization: Bearer YOUR_TOKEN_HERE"
 ```
 
----
+## Project Structure
 
-### Delete User
+```
+user-hub-api/
+├── controllers/
+│   ├── authController.js      # Authentication logic
+│   └── userController.js      # User CRUD operations
+├── middleware/
+│   ├── auth.js                # Legacy auth & logger
+│   └── jwtAuth.js             # JWT authentication
+├── routes/
+│   ├── authRoutes.js          # Auth endpoints
+│   └── userRoutes.js          # User endpoints
+├── utils/
+│   └── validators.js          # Input validation
+├── public/
+│   ├── index.html             # Frontend UI
+│   ├── app.js                 # Frontend logic
+│   └── style.css              # Styles
+├── database.js                # Database setup
+├── index.js                   # Main server file
+├── .env                       # Environment variables (not in git)
+├── .env.example               # Example env file
+└── package.json               # Dependencies
+```
+
+## Security Features
+
+1. **JWT Tokens** - Expire after 7 days (configurable)
+2. **Password Hashing** - Bcrypt with 10 rounds
+3. **Rate Limiting** - 100 requests per 15 minutes per IP
+4. **Helmet** - Sets secure HTTP headers
+5. **CORS** - Configurable cross-origin access
+6. **Input Validation** - Email format and password strength
+7. **SQL Injection Protection** - Parameterized queries
+8. **Role-Based Access** - Admin-only endpoints
+
+## Database Schema
+
+```sql
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  password TEXT NOT NULL,
+  role TEXT DEFAULT 'user',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+## Creating an Admin User
+
+By default, all registered users have the "user" role. To create an admin:
+
+1. Register a normal user
+2. Manually update the database:
 ```bash
-DELETE /api/users/:id
+sqlite3 users.db
+UPDATE users SET role = 'admin' WHERE email = 'your@email.com';
+.quit
 ```
 
-**Example:** `DELETE /api/users/1`
+Or use a database GUI tool like DB Browser for SQLite.
 
----
+## Documentation
 
-## 🧪 Testing with cURL
+- [API Documentation](./API_DOCUMENTATION.md) - Complete API reference
+- [Architecture](./ARCHITECTURE.md) - System architecture
+- [Tutorial](./TUTORIAL.md) - Step-by-step guide
 
-### Get all users:
+## Technologies Used
+
+- **Node.js** - JavaScript runtime
+- **Express.js** - Web framework
+- **SQLite3** - Database
+- **JWT** - Authentication tokens
+- **Bcrypt** - Password hashing
+- **Helmet** - Security headers
+- **CORS** - Cross-origin support
+- **Express Rate Limit** - Rate limiting
+
+## Development
+
+### Install Dependencies
 ```bash
-curl -H "Authorization: 12345" http://localhost:3000/api/users
+npm install
 ```
 
-### Create a user:
+### Run in Development Mode
 ```bash
-curl -X POST -H "Authorization: 12345" -H "Content-Type: application/json" -d "{\"name\":\"John\",\"email\":\"john@example.com\"}" http://localhost:3000/api/users
+npm run dev
 ```
 
-### Update a user:
+### Environment Variables
+See `.env.example` for all available options.
+
+## Production Deployment
+
+1. Set `NODE_ENV=production` in `.env`
+2. Change `JWT_SECRET` to a strong random string
+3. Configure `CORS_ORIGIN` to your frontend domain
+4. Use a process manager like PM2:
 ```bash
-curl -X PUT -H "Authorization: 12345" -H "Content-Type: application/json" -d "{\"name\":\"Jane\",\"email\":\"jane@example.com\"}" http://localhost:3000/api/users/1
+npm install -g pm2
+pm2 start index.js --name user-hub-api
 ```
 
-### Delete a user:
-```bash
-curl -X DELETE -H "Authorization: 12345" http://localhost:3000/api/users/1
-```
+## License
+
+ISC
+
+## Contributing
+
+Feel free to submit issues and pull requests!
 
 ---
 
-## 💾 Database Schema
-
-**Table: users**
-
-| Column     | Type    | Description                    |
-|------------|---------|--------------------------------|
-| id         | INTEGER | Primary key (auto-increment)   |
-| name       | TEXT    | User's name (required)         |
-| email      | TEXT    | User's email (unique, required)|
-| created_at | DATETIME| Timestamp (automatic)          |
-
----
-
-## 🎨 Frontend Features
-
-The frontend (`public/index.html`) provides:
-
-1. **Add User Form** - Create new users
-2. **Users Table** - View all users
-3. **Edit Button** - Update existing users
-4. **Delete Button** - Remove users
-5. **Real-time Updates** - Automatically refreshes after operations
-
----
-
-## 🔐 Authentication
-
-This project uses a **simple token-based authentication** for learning purposes.
-
-**How it works:**
-1. Frontend sends `Authorization: 12345` header with every request
-2. Middleware checks if token matches
-3. If valid → Allow request
-4. If invalid → Return 401 Unauthorized
-
-**In production, use:**
-- JWT (JSON Web Tokens)
-- OAuth
-- Session-based authentication
-
----
-
-## 📝 Common HTTP Status Codes
-
-- **200 OK** - Request successful
-- **201 Created** - Resource created successfully
-- **400 Bad Request** - Invalid data sent
-- **401 Unauthorized** - Missing/invalid authentication
-- **404 Not Found** - Resource doesn't exist
-- **409 Conflict** - Duplicate data (e.g., email already exists)
-- **500 Internal Server Error** - Server error
-
----
-
-## 🐛 Troubleshooting
-
-### Port already in use
-```bash
-# Kill process on port 3000 (Windows)
-netstat -ano | findstr :3000
-taskkill /PID <PID> /F
-```
-
-### Database locked
-- Close the server and restart
-- Delete `users.db` file and restart (will recreate)
-
-### CORS errors
-- This project doesn't need CORS (frontend and backend on same server)
-- If needed, install: `npm install cors`
-
----
-
-## 🎯 Next Steps to Learn More
-
-1. **Add more fields** - Add phone, address, age to users
-2. **Add validation** - Use a library like `joi` or `express-validator`
-3. **Add pagination** - Limit results per page
-4. **Add search** - Search users by name/email
-5. **Add authentication** - Implement JWT tokens
-6. **Add relationships** - Create posts/comments linked to users
-7. **Use MongoDB** - Try a NoSQL database
-8. **Deploy** - Host on Heroku, Vercel, or Railway
-
----
-
-## 📖 Resources
-
-- [Express.js Documentation](https://expressjs.com/)
-- [SQLite Documentation](https://www.sqlite.org/docs.html)
-- [MDN Web Docs - HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP)
-- [REST API Tutorial](https://restfulapi.net/)
-
----
-
-## 🤝 Understanding the Flow
-
-### Creating a User (Step by Step):
-
-1. **User fills form** on frontend (index.html)
-2. **JavaScript sends POST request** (app.js)
-   ```javascript
-   fetch('/api/users', {
-     method: 'POST',
-     body: JSON.stringify({ name, email })
-   })
-   ```
-3. **Express receives request** (index.js)
-4. **Middleware checks auth** (middleware/auth.js)
-5. **Route matches** (routes/userRoutes.js)
-   ```javascript
-   router.post("/", auth, createUser);
-   ```
-6. **Controller processes** (controllers/userController.js)
-   ```javascript
-   db.run("INSERT INTO users...", [name, email])
-   ```
-7. **Database saves data** (database.js)
-8. **Response sent back** to frontend
-9. **Frontend updates UI** with new user
-
----
-
-## 💡 Tips for Beginners
-
-1. **Read the comments** - Every file has detailed explanations
-2. **Use console.log()** - Add logs to see what's happening
-3. **Test with browser** - Use the frontend interface
-4. **Check terminal** - Server logs show requests and errors
-5. **Use browser DevTools** - Network tab shows API calls
-6. **Experiment** - Change code and see what happens!
-
----
-
-## 📄 License
-
-This is a learning project. Feel free to use and modify as needed!
-
----
-
-**Happy Learning! 🚀**
+Built with ❤️ for learning Node.js and REST APIs

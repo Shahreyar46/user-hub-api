@@ -8,7 +8,8 @@ const express = require("express");
 const router = express.Router(); // Create a router instance
 
 // Import middleware
-const { auth, logger } = require("../middleware/auth");
+const { logger } = require("../middleware/auth");
+const { jwtAuth, requireAdmin } = require("../middleware/jwtAuth");
 
 // Import controller functions
 const {
@@ -46,27 +47,20 @@ router.use(logger);
 // ROUTE DEFINITIONS
 // ============================================
 
-// GET /api/users - Get all users
-// Middleware: auth (checks authorization)
-// Controller: getAllUsers (handles the logic)
-router.get("/", auth, getAllUsers);
+// GET /api/users - Get all users (Protected - requires authentication)
+router.get("/", jwtAuth, getAllUsers);
 
-// GET /api/users/:id - Get single user by ID
-// :id is a URL parameter (e.g., /api/users/5)
-// Access it in controller with req.params.id
-router.get("/:id", auth, getUserById);
+// GET /api/users/:id - Get single user by ID (Protected)
+router.get("/:id", jwtAuth, getUserById);
 
-// POST /api/users - Create new user
-// Expects JSON body: { "name": "John", "email": "john@example.com" }
-router.post("/", auth, createUser);
+// POST /api/users - Create new user (Admin only)
+router.post("/", jwtAuth, requireAdmin, createUser);
 
-// PUT /api/users/:id - Update user
-// Expects JSON body: { "name": "New Name", "email": "new@example.com" }
-router.put("/:id", auth, updateUser);
+// PUT /api/users/:id - Update user (Admin only)
+router.put("/:id", jwtAuth, requireAdmin, updateUser);
 
-// DELETE /api/users/:id - Delete user
-// No body needed, just the ID in URL
-router.delete("/:id", auth, deleteUser);
+// DELETE /api/users/:id - Delete user (Admin only)
+router.delete("/:id", jwtAuth, requireAdmin, deleteUser);
 
 // ============================================
 // ROUTE STRUCTURE EXPLAINED:

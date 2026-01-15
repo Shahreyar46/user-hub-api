@@ -3,141 +3,220 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>User Management System</title>
+  <title>User Management System - JWT Auth</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- ============================================ -->
-  <!-- HEADER SECTION -->
-  <!-- ============================================ -->
   <div class="container">
-    <h1>👥 User Management System</h1>
-    <p class="subtitle">Learn Node.js REST API with SQLite</p>
-
     <!-- ============================================ -->
-    <!-- ADD/EDIT USER FORM -->
+    <!-- AUTH SECTION (Login/Register) -->
     <!-- ============================================ -->
-    <div class="card">
-      <h2 id="form-title">➕ Add New User</h2>
-      
-      <!-- Form for creating/updating users -->
-      <form id="user-form">
-        <!-- Hidden field to store user ID when editing -->
-        <input type="hidden" id="user-id">
-        
-        <div class="form-group">
-          <label for="name">Name:</label>
-          <input 
-            type="text" 
-            id="name" 
-            placeholder="Enter name" 
-            required
-          >
+    <div id="auth-section">
+      <h1>🔐 User Management System</h1>
+      <p class="subtitle">Professional Node.js REST API with JWT Authentication</p>
+
+      <div class="auth-container">
+        <!-- Login Form -->
+        <div class="card" id="login-card">
+          <h2>🔑 Login</h2>
+          <form id="login-form">
+            <div class="form-group">
+              <label for="login-email">Email:</label>
+              <input type="email" id="login-email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password:</label>
+              <input type="password" id="login-password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Login</button>
+          </form>
+          <p class="switch-auth">
+            Don't have an account? <a href="#" id="show-register-link">Register here</a>
+          </p>
         </div>
 
-        <div class="form-group">
-          <label for="email">Email:</label>
-          <input 
-            type="email" 
-            id="email" 
-            placeholder="Enter email" 
-            required
-          >
-        </div>
-
-        <div class="button-group">
-          <!-- Submit button (text changes based on add/edit mode) -->
-          <button type="submit" class="btn btn-primary" id="submit-btn">
-            Add User
-          </button>
-          
-          <!-- Cancel button (only shows when editing) -->
-          <button 
-            type="button" 
-            class="btn btn-secondary" 
-            id="cancel-btn" 
-            style="display: none;"
-            onclick="cancelEdit()"
-          >
-            Cancel
-          </button>
-        </div>
-      </form>
-    </div>
-
-    <!-- ============================================ -->
-    <!-- USERS LIST -->
-    <!-- ============================================ -->
-    <div class="card">
-      <h2>📋 Users List</h2>
-      
-      <!-- Refresh button to reload users -->
-      <button class="btn btn-secondary" onclick="loadUsers()">
-        🔄 Refresh
-      </button>
-
-      <!-- Message area for success/error messages -->
-      <div id="message"></div>
-
-      <!-- Table to display all users -->
-      <table id="users-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Created At</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="users-body">
-          <!-- Users will be loaded here dynamically -->
-          <tr>
-            <td colspan="5" class="loading">Loading users...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- ============================================ -->
-    <!-- API DOCUMENTATION -->
-    <!-- ============================================ -->
-    <div class="card">
-      <h2>📚 API Endpoints</h2>
-      <div class="api-docs">
-        <div class="api-item">
-          <span class="method get">GET</span>
-          <code>/api/users</code>
-          <span>Get all users</span>
-        </div>
-        <div class="api-item">
-          <span class="method get">GET</span>
-          <code>/api/users/:id</code>
-          <span>Get user by ID</span>
-        </div>
-        <div class="api-item">
-          <span class="method post">POST</span>
-          <code>/api/users</code>
-          <span>Create new user</span>
-        </div>
-        <div class="api-item">
-          <span class="method put">PUT</span>
-          <code>/api/users/:id</code>
-          <span>Update user</span>
-        </div>
-        <div class="api-item">
-          <span class="method delete">DELETE</span>
-          <code>/api/users/:id</code>
-          <span>Delete user</span>
+        <!-- Register Form -->
+        <div class="card" id="register-card" style="display: none;">
+          <h2>📝 Register</h2>
+          <form id="register-form">
+            <div class="form-group">
+              <label for="register-name">Name:</label>
+              <input type="text" id="register-name" placeholder="Enter your name" required>
+            </div>
+            <div class="form-group">
+              <label for="register-email">Email:</label>
+              <input type="email" id="register-email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+              <label for="register-password">Password:</label>
+              <input type="password" id="register-password" placeholder="At least 6 characters" required minlength="6">
+            </div>
+            <button type="submit" class="btn btn-primary">Register</button>
+          </form>
+          <p class="switch-auth">
+            Already have an account? <a href="#" id="show-login-link">Login here</a>
+          </p>
         </div>
       </div>
-      <p class="note">
-        <strong>Note:</strong> All requests require Authorization header: <code>12345</code>
-      </p>
+
+      <div id="auth-message"></div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- MAIN APP SECTION (After Login) -->
+    <!-- ============================================ -->
+    <div id="app-section" style="display: none;">
+      <!-- Header with user info -->
+      <div class="app-header">
+        <div>
+          <h1>👥 User Management System</h1>
+          <p class="subtitle">Welcome, <span id="user-name"></span>! (<span id="user-role"></span>)</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" id="profile-btn">👤 Profile</button>
+          <button class="btn btn-danger" id="logout-btn">🚪 Logout</button>
+        </div>
+      </div>
+
+      <!-- Profile Modal -->
+      <div id="profile-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+          <span class="close" id="close-profile-btn">&times;</span>
+          <h2>👤 My Profile</h2>
+          <div id="profile-info"></div>
+          
+          <h3>🔒 Change Password</h3>
+          <form id="password-form">
+            <div class="form-group">
+              <label for="current-password">Current Password:</label>
+              <input type="password" id="current-password" required>
+            </div>
+            <div class="form-group">
+              <label for="new-password">New Password:</label>
+              <input type="password" id="new-password" required minlength="6">
+            </div>
+            <button type="submit" class="btn btn-primary">Update Password</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Add/Edit User Form (Admin Only) -->
+      <div class="card" id="user-form-card">
+        <h2 id="form-title">➕ Add New User</h2>
+        <form id="user-form">
+          <input type="hidden" id="user-id">
+          
+          <div class="form-group">
+            <label for="name">Name:</label>
+            <input type="text" id="name" placeholder="Enter name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" placeholder="Enter email" required>
+          </div>
+
+          <div class="form-group" id="password-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" placeholder="At least 6 characters" minlength="6">
+          </div>
+
+          <div class="form-group">
+            <label for="role">Role:</label>
+            <select id="role">
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          <div class="button-group">
+            <button type="submit" class="btn btn-primary" id="submit-btn">Add User</button>
+            <button type="button" class="btn btn-secondary" id="cancel-btn" style="display: none;">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Users List -->
+      <div class="card">
+        <h2>📋 Users List</h2>
+        <button class="btn btn-secondary" id="refresh-users-btn">🔄 Refresh</button>
+        <div id="message"></div>
+
+        <table id="users-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Created At</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-body">
+            <tr>
+              <td colspan="6" class="loading">Loading users...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- API Documentation -->
+      <div class="card">
+        <h2>📚 API Endpoints</h2>
+        <div class="api-docs">
+          <h3>Authentication</h3>
+          <div class="api-item">
+            <span class="method post">POST</span>
+            <code>/api/auth/register</code>
+            <span>Register new user</span>
+          </div>
+          <div class="api-item">
+            <span class="method post">POST</span>
+            <code>/api/auth/login</code>
+            <span>Login user</span>
+          </div>
+          <div class="api-item">
+            <span class="method get">GET</span>
+            <code>/api/auth/profile</code>
+            <span>Get user profile</span>
+          </div>
+          
+          <h3>User Management</h3>
+          <div class="api-item">
+            <span class="method get">GET</span>
+            <code>/api/users</code>
+            <span>Get all users</span>
+          </div>
+          <div class="api-item">
+            <span class="method get">GET</span>
+            <code>/api/users/:id</code>
+            <span>Get user by ID</span>
+          </div>
+          <div class="api-item">
+            <span class="method post">POST</span>
+            <code>/api/users</code>
+            <span>Create user (Admin)</span>
+          </div>
+          <div class="api-item">
+            <span class="method put">PUT</span>
+            <code>/api/users/:id</code>
+            <span>Update user (Admin)</span>
+          </div>
+          <div class="api-item">
+            <span class="method delete">DELETE</span>
+            <code>/api/users/:id</code>
+            <span>Delete user (Admin)</span>
+          </div>
+        </div>
+        <p class="note">
+          <strong>Note:</strong> Protected routes require JWT token in Authorization header
+        </p>
+      </div>
     </div>
   </div>
 
   <!-- Link to JavaScript file -->
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
