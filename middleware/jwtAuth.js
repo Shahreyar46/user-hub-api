@@ -99,4 +99,9 @@ const optionalAuth = (req, res, next) => {
   next();
 };
 
-module.exports = { jwtAuth, requireAdmin, optionalAuth };
+module.exports = { 
+  jwtAuth, 
+  requireAdmin, 
+  optionalAuth,
+  authenticateToken: jwtAuth  // Alias for consistency
+};
